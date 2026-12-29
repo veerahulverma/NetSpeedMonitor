@@ -1,0 +1,46 @@
+name: Mac
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the app and the disk image
+        run: mac/build.sh
+      - name: Test the logic
+        run: NSM_DATA="$RUNNER_TEMP/logic" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --self-test logic
+      - name: Test on the real internet
+        if: ${{ !cancelled() }}
+        run: NSM_DATA="$RUNNER_TEMP/network" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --self-test network --python "$(which python3)" --server server/nsm-bond-server.py
+      - name: Test changing macOS settings
+        if: ${{ !cancelled() }}
+        run: NSM_DATA="$RUNNER_TEMP/settings" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --self-test settings
+      - name: Test the ad blocker
+        if: ${{ !cancelled() }}
+        run: sudo NSM_DATA="$RUNNER_TEMP/hosts" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --self-test hosts
+      - name: Install, run, crash and quit
+        if: ${{ !cancelled() }}
+        run: mac/test-app.sh
+      - name: Take pictures of every page
+        if: ${{ !cancelled() }}
+        run: NSM_DATA="$RUNNER_TEMP/pictures" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --pictures pictures
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: mac-${{ matrix.os }}
+          path: |
+            pictures
+            mac/dist/NetSpeedMonitor.dmg

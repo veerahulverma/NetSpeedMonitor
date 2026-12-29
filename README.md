@@ -56,6 +56,10 @@ For scripts, `NetSpeedMonitor-Setup.exe /quiet` installs without a window (run i
 
 To remove it, open **Settings → Apps → Installed apps → NetSpeed Monitor**.
 
+## On a Mac
+
+There is also a [version for macOS](mac/README.md), with the same features.
+
 ## Good to know
 
 - **Combined internet** speeds up pages, streaming and downloads that use many connections. A single connection
@@ -86,6 +90,7 @@ To publish a new version: raise the version in `src\Program.cs`, add it to `CHAN
 | `src\` | The app (WinForms + WPF text rendering) |
 | `setup\` | The installer (embeds the app) |
 | `tools\` | Icon generator used by the build |
+| `mac\` | The Mac app (Swift) |
 | `server\` | Bonding server script (runs on your own Linux server) |
 
 ## Help and ideas
