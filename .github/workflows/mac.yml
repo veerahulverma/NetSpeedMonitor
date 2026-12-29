@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: mac-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   build-and-test:
     strategy:
@@ -19,26 +23,27 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - name: Build the app and the disk image
+        id: build
         run: mac/build.sh
       - name: Test the logic
         run: NSM_DATA="$RUNNER_TEMP/logic" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --self-test logic
       - name: Test on the real internet
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: NSM_DATA="$RUNNER_TEMP/network" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --self-test network --python "$(which python3)" --server server/nsm-bond-server.py
       - name: Test changing macOS settings
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: NSM_DATA="$RUNNER_TEMP/settings" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --self-test settings
       - name: Test the ad blocker
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: sudo NSM_DATA="$RUNNER_TEMP/hosts" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --self-test hosts
       - name: Install, run, crash and quit
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: mac/test-app.sh
       - name: Take pictures of every page
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         run: NSM_DATA="$RUNNER_TEMP/pictures" "mac/dist/NetSpeed Monitor.app/Contents/MacOS/NetSpeedMonitor" --pictures pictures
       - uses: actions/upload-artifact@v4
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && steps.build.outcome == 'success' }}
         with:
           name: mac-${{ matrix.os }}
           path: |

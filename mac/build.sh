@@ -11,10 +11,10 @@ mkdir -p build "$app/Contents/MacOS" "$app/Contents/Resources"
 
 for arch in arm64 x86_64; do
   swiftc -O -swift-version 5 -module-name NetSpeedMonitor -target "$arch-apple-macos13.0" Sources/*.swift -o "build/$arch" 2> "build/$arch.log" &
-  pids[${#pids[@]}]=$!
+  pids="${pids:-} $!"
 done
 failed=0
-for p in "${pids[@]}"; do wait "$p" || failed=1; done
+for p in $pids; do wait "$p" || failed=1; done
 grep -hE "error:|warning:" build/*.log | grep -v "was deprecated in macOS 10.15" | sort -u || true
 [ $failed = 0 ] || exit 1
 lipo -create build/arm64 build/x86_64 -output "$app/Contents/MacOS/NetSpeedMonitor"
