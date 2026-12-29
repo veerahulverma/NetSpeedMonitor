@@ -52,11 +52,21 @@ namespace NetSpeedMonitor
 
             try
             {
-                if (a.Contains(" /install ")) return Installer.Install(a.Contains(" autostart "), a.Contains(" desktop "));
+                if (a.Contains(" /install "))
+                {
+                    // "keep" (silent setup): the choices of the installed copy, or the usual ones the first time.
+                    bool keep = a.Contains(" keep ") && Installer.IsInstalled;
+                    bool first = a.Contains(" keep ") && !keep;
+                    return Installer.Install(
+                        keep ? AppSettings.Load().AutoStart : first || a.Contains(" autostart "),
+                        keep ? Installer.HasDesktopLink : first || a.Contains(" desktop "),
+                        a.Contains(" /quiet "));
+                }
                 if (a.Contains(" /uninstall ")) return Installer.Uninstall(a.Contains(" /quiet "));
             }
             catch (Exception ex)
             {
+                if (a.Contains(" /quiet ")) return 1;
                 MessageBox.Show(ex.Message, AppName, MessageBoxButtons.OK, MessageBoxIcon.Error);
                 return 1;
             }

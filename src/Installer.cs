@@ -124,10 +124,18 @@ namespace NetSpeedMonitor
             st.InvokeMember("Save", BindingFlags.InvokeMethod, null, sc, null);
         }
 
-        public static int Install(bool autostart, bool desktop)
+        public static bool IsInstalled
+        {
+            get { using (var k = Registry.LocalMachine.OpenSubKey(UninstallKey)) return k != null; }
+        }
+
+        public static bool HasDesktopLink { get { return File.Exists(DesktopLink); } }
+
+        public static int Install(bool autostart, bool desktop, bool quiet)
         {
             if (!Util.IsAdmin)
             {
+                if (quiet) return 2;
                 MessageBox.Show("Please run the installer as administrator.", Program.AppName, MessageBoxButtons.OK, MessageBoxIcon.Warning);
                 return 2;
             }
