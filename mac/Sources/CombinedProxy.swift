@@ -5,15 +5,20 @@ import Foundation
 /// falls back to a direct connection, so the internet keeps working even if this app stops.
 final class CombinedProxy {
     struct Link: Identifiable, Equatable {
-        var id = "", name = "", kind = ""
-        var index: UInt32 = 0
-        var usable = false
+        var id: String, name: String, kind: String
+        var index: UInt32
+        var usable: Bool
         var weight = 1.0
-        var active = 0                  // open connections right now
+        var active: Int                 // open connections right now
         var bytes: UInt64 = 0
-        var bps = 0.0
+        var bps: Double
         fileprivate var lastBytes: UInt64 = 0
         fileprivate var lastOk = Date.distantPast
+
+        init(id: String, name: String = "", kind: String = "", index: UInt32 = 0, usable: Bool = false, active: Int = 0, bps: Double = 0) {
+            self.id = id; self.name = name; self.kind = kind; self.index = index
+            self.usable = usable; self.active = active; self.bps = bps
+        }
     }
 
     static let ports = 47120..<47160

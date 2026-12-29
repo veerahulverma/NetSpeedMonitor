@@ -551,16 +551,21 @@ final class AppCore: ObservableObject {
             Adapter(id: id, name: id, kind: kind, bsd: "en\(i)", index: i, ipv4: "192.168.\(i).20", hasGateway: true, down: d, up: u,
                     internetOk: true, latency: ms, okStreak: 9, failStreak: 0, everOk: true)
         }
-        let wave = (0..<60).map { i in 6.4e6 + 2.3e6 * sin(Double(i) / 5) + 1.2e6 * sin(Double(i) / 2.1) }
+        let wave: [Double] = (0..<60).map { i in
+            let x = Double(i), slow = 2.3e6 * sin(x / 5), quick = 1.2e6 * sin(x / 2.1)
+            return 6.4e6 + slow + quick
+        }
+        let small: [Double] = wave.map { 9e5 + $0 / 14 }
         net = NetMonitor.Snapshot(adapters: [a("Ethernet", "Ethernet", 9, 4.8e6, 4.7e5, 1), a("Wi-Fi", "Wi-Fi", 14, 2.3e6, 2.2e5, 2), a("iPhone USB", "USB tethering", 38, 0, 0, 3)],
-                                  activeId: "Ethernet", historyDown: wave, historyUp: wave.map { 9e5 + $0 / 14 }, sessionDown: 4_830_000_000, sessionUp: 412_000_000)
+                                  activeId: "Ethernet", historyDown: wave, historyUp: small, sessionDown: 4_830_000_000, sessionUp: 412_000_000)
         settings.priority = ["Ethernet", "Wi-Fi", "iPhone USB"]
         settings.autoSwitch = true; settings.combinedOn = true; settings.adBlock = true; settings.dnsChoice = "cloudflare"
         switchStatus = "On - using Ethernet"
         for t in ["Started", "Now using Ethernet", "Combined internet on"] { log(t) }
-        results = [("Ethernet", "Ethernet", 9.0, 192.6, 96.2), ("Wi-Fi", "Wi-Fi", 14, 119.8, 57.4), ("iPhone USB", "USB tethering", 38, 46.3, 18.9)].map {
-            SpeedResult(id: $0.0, name: $0.0, kind: $0.1, interfaces: [], ping: $0.2, jitter: 1, down: $0.3, up: $0.4, status: "Done", done: true)
+        func r(_ id: String, _ kind: String, _ ping: Double, _ down: Double, _ up: Double) -> SpeedResult {
+            SpeedResult(id: id, name: id, kind: kind, interfaces: [], ping: ping, jitter: 1, down: down, up: up, status: "Done", done: true)
         }
+        results = [r("Ethernet", "Ethernet", 9, 192.6, 96.2), r("Wi-Fi", "Wi-Fi", 14, 119.8, 57.4), r("iPhone USB", "USB tethering", 38, 46.3, 18.9)]
         bestId = "Ethernet"; value = 192.6; caption = "Fastest: Ethernet"
         history = results.map { SpeedHistory.Entry(time: Date(), name: $0.name, ping: $0.ping, down: $0.down, up: $0.up) }
         links = net.adapters.map { CombinedProxy.Link(id: $0.id, name: $0.name, kind: $0.kind, index: $0.index, usable: true, active: Int($0.latency), bps: $0.down) }
