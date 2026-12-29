@@ -1,0 +1,33 @@
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the app and the installer
+        shell: powershell
+        run: ./build.ps1
+      - name: Check the results
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $version = (Select-String src\Program.cs -Pattern 'Version = "([0-9.]+)"').Matches[0].Groups[1].Value
+          foreach ($name in 'NetSpeedMonitor.exe', 'NetSpeedMonitor-Setup.exe') {
+            $found = (Get-Item "dist\$name").VersionInfo.FileVersion
+            if ($found -ne "$version.0") { throw "$name says version $found, src\Program.cs says $version" }
+          }
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.12'
+      - name: Check the bonding server script
+        run: python -m py_compile server/nsm-bond-server.py
