@@ -1,12 +1,12 @@
 # Changelog
 
 Downloads for every published version are on the
-[Releases page](https://github.com/veerahulverma/NetSpeedMoniter/releases).
+[Releases page](https://github.com/veerahulverma/NetSpeedMonitor/releases).
 
 ## 1.5.0 — 26 Nov 2026
-[Download installer](https://github.com/veerahulverma/NetSpeedMoniter/releases/download/v1.5.0/NetSpeedMonitor-Setup.exe) ·
-[Portable exe](https://github.com/veerahulverma/NetSpeedMoniter/releases/download/v1.5.0/NetSpeedMonitor.exe) ·
-[Bonding server script](https://github.com/veerahulverma/NetSpeedMoniter/releases/download/v1.5.0/nsm-bond-server.py)
+[Download installer](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.5.0/NetSpeedMonitor-Setup.exe) ·
+[Portable exe](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.5.0/NetSpeedMonitor.exe) ·
+[Bonding server script](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.5.0/nsm-bond-server.py)
 - **Bonding server (optional, with its own on/off switch)**: combined speed *and* one IP, even for a single
   download. Every connection is split over all networks to your own server, which joins the pieces and talks to
   websites from its one IP. If the server can't be reached, normal Combined internet is used automatically.
