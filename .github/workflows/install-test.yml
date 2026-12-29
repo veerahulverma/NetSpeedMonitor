@@ -1,0 +1,57 @@
+name: Install test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  silent-install:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build
+        shell: powershell
+        run: ./build.ps1
+      - name: Install, update and remove without a window
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $setup = "$PWD\dist\NetSpeedMonitor-Setup.exe"
+          $key = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\NetSpeedMonitor'
+          $link = "$env:PUBLIC\Desktop\NetSpeed Monitor.lnk"
+          function Run($exe, $arguments, $expected) {
+            $p = Start-Process $exe -ArgumentList $arguments -PassThru
+            $null = $p.Handle
+            if (-not $p.WaitForExit(90000)) { throw "$exe $arguments did not finish: is it waiting in a window?" }
+            if ($p.ExitCode -ne $expected) { throw "$exe $arguments ended with $($p.ExitCode), expected $expected" }
+          }
+          function Check($what, $ok) { if (-not $ok) { throw "Failed: $what" }; "ok: $what" }
+          function StartsAtSignIn { (Get-ScheduledTask -TaskName 'NetSpeed Monitor').Triggers[0].Enabled }
+
+          Run $setup '/quiet /dir=folder' 2
+          Check 'a folder without a full path is refused' (-not (Test-Path $key))
+
+          Run $setup '/quiet' 0
+          $exe = "$env:ProgramFiles\NetSpeed Monitor\NetSpeedMonitor.exe"
+          Check 'installed in Program Files' (Test-Path $exe)
+          Check 'listed in Windows' ((Get-ItemProperty $key).InstallLocation -eq (Split-Path $exe))
+          Check 'desktop shortcut' (Test-Path $link)
+          Check 'starts at sign-in' (StartsAtSignIn)
+
+          Remove-Item $link
+          Run $exe '/install' 0
+          Check 'start at sign-in switched off' (-not (StartsAtSignIn))
+          Run $setup '/quiet' 0
+          Check 'an update keeps both choices' (-not (Test-Path $link) -and -not (StartsAtSignIn))
+
+          Run $exe '/uninstall /quiet' 0
+          Start-Sleep 6
+          Check 'removed' (-not (Test-Path $key) -and -not (Test-Path $exe))
+
+          Run $setup "/quiet /dir=`"$env:SystemDrive\Other Tools\NSM`"" 0
+          Check 'installed in another folder with a space' (Test-Path "$env:SystemDrive\Other Tools\NSM\NetSpeedMonitor.exe")

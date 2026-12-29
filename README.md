@@ -51,6 +51,9 @@ Test, switch and combine your connections from one small free app.</p>
 2. Windows may show a warning, because the file is not code-signed. Click **More info**, then **Run anyway**.
 3. Your speed appears on the taskbar. Click it to run a speed test.
 
+For scripts, `NetSpeedMonitor-Setup.exe /quiet` installs without a window (run it as administrator; add
+`/dir="C:\folder"` for another folder). The exit code is 0 when it worked.
+
 To remove it, open **Settings → Apps → Installed apps → NetSpeed Monitor**.
 
 ## Good to know
