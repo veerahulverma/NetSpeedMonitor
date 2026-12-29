@@ -95,6 +95,61 @@ namespace NetSpeedSetup
             btnInstall.Click += (s, e) => DoInstall();
         }
 
+        /// <summary>Stops a running copy, writes the program and lets it register itself. Returns the path of the exe.</summary>
+        static string Install(string dir, string choices, Action<string> status)
+        {
+            status("Closing " + AppName + " if it is running...");
+            foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(ExeName)))
+            {
+                try { p.Kill(); p.WaitForExit(4000); } catch { }
+            }
+
+            status("Copying files...");
+            Directory.CreateDirectory(dir);
+            string exe = Path.Combine(dir, ExeName);
+            Exception last = null;
+            for (int i = 0; i < 10; i++)
+            {
+                try
+                {
+                    using (Stream rs = Assembly.GetExecutingAssembly().GetManifestResourceStream(ExeName))
+                    using (var fs = File.Create(exe))
+                        rs.CopyTo(fs);
+                    last = null;
+                    break;
+                }
+                catch (Exception ex) { last = ex; Thread.Sleep(500); }
+            }
+            if (last != null) throw last;
+
+            status("Registering shortcuts and startup task...");
+            using (var p = Process.Start(new ProcessStartInfo(exe, "/install" + choices) { UseShellExecute = false }))
+            {
+                if (!p.WaitForExit(60000) || p.ExitCode != 0)
+                    throw new Exception("The program could not finish registering itself (code " + (p.HasExited ? p.ExitCode : -1) + ").");
+            }
+            return exe;
+        }
+
+        /// <summary>
+        /// Setup without a window, for winget and scripts: /quiet [/dir="C:\folder"].
+        /// An update keeps the folder and choices of the installed copy, and starts the app again if it was running.
+        /// Exit codes: 0 installed, 1 failed, 2 the folder can't be used.
+        /// </summary>
+        public static int InstallQuiet(string dir)
+        {
+            try
+            {
+                if (dir == null) dir = DefaultPath();
+                if (dir.Length < 4 || !Path.IsPathRooted(dir)) return 2;
+                bool running = Process.GetProcessesByName(Path.GetFileNameWithoutExtension(ExeName)).Length > 0;
+                string exe = Install(dir, " keep /quiet", s => { });
+                if (running) Process.Start(new ProcessStartInfo(exe, "/tray") { UseShellExecute = true, WorkingDirectory = dir });
+                return 0;
+            }
+            catch { return 1; }
+        }
+
         static string DefaultPath()
         {
             try
@@ -123,38 +178,7 @@ namespace NetSpeedSetup
             UseWaitCursor = true;
             try
             {
-                Status("Closing " + AppName + " if it is running...");
-                foreach (var p in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(ExeName)))
-                {
-                    try { p.Kill(); p.WaitForExit(4000); } catch { }
-                }
-
-                Status("Copying files...");
-                Directory.CreateDirectory(dir);
-                string exe = Path.Combine(dir, ExeName);
-                Exception last = null;
-                for (int i = 0; i < 10; i++)
-                {
-                    try
-                    {
-                        using (Stream rs = Assembly.GetExecutingAssembly().GetManifestResourceStream(ExeName))
-                        using (var fs = File.Create(exe))
-                            rs.CopyTo(fs);
-                        last = null;
-                        break;
-                    }
-                    catch (Exception ex) { last = ex; Thread.Sleep(500); }
-                }
-                if (last != null) throw last;
-
-                Status("Registering shortcuts and startup task...");
-                string args = "/install" + (chkAuto.Checked ? " autostart" : "") + (chkDesk.Checked ? " desktop" : "");
-                using (var p = Process.Start(new ProcessStartInfo(exe, args) { UseShellExecute = false }))
-                {
-                    if (!p.WaitForExit(60000) || p.ExitCode != 0)
-                        throw new Exception("The program could not finish registering itself (code " + (p.HasExited ? p.ExitCode : -1) + ").");
-                }
-
+                string exe = Install(dir, (chkAuto.Checked ? " autostart" : "") + (chkDesk.Checked ? " desktop" : ""), Status);
                 Status("Done.");
                 if (chkLaunch.Checked) Process.Start(new ProcessStartInfo(exe) { UseShellExecute = true, WorkingDirectory = dir });
                 MessageBox.Show(this,
@@ -175,11 +199,21 @@ namespace NetSpeedSetup
     static class Program
     {
         [STAThread]
-        static void Main()
+        static int Main(string[] args)
         {
+            string dir = null;
+            bool quiet = false;
+            foreach (string a in args)
+            {
+                if (a.Equals("/quiet", StringComparison.OrdinalIgnoreCase)) quiet = true;
+                else if (a.StartsWith("/dir=", StringComparison.OrdinalIgnoreCase)) dir = a.Substring(5).Trim();
+            }
+            if (quiet) return SetupForm.InstallQuiet(dir);
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new SetupForm());
+            return 0;
         }
     }
 }
