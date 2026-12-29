@@ -36,6 +36,7 @@ enum Pictures {
         for (name, look) in [("dark", NSAppearance.Name.darkAqua), ("light", .aqua)] {
             NSApp.appearance = NSAppearance(named: look)
             let w = AppDelegate.makeWindow(core)
+            w.contentView = NSHostingView(rootView: MainView().environmentObject(core).environment(\.controlActiveState, .key))
             w.orderFrontRegardless()
             for p in AppCore.Page.allCases {
                 core.page = p
@@ -43,7 +44,7 @@ enum Pictures {
             }
             w.orderOut(nil)
             let f = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 560), styleMask: [.borderless], backing: .buffered, defer: false)
-            f.contentView = NSHostingView(rootView: FlyoutView().environmentObject(core))
+            f.contentView = NSHostingView(rootView: FlyoutView().environmentObject(core).environment(\.controlActiveState, .key))
             f.orderFrontRegardless()
             save(f.contentView!, out.appendingPathComponent("menu-bar-window-\(name).png"))
             f.orderOut(nil)

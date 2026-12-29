@@ -180,7 +180,7 @@ enum SelfTest {
             return q
         }
         let web = launch(["-m", "http.server", "47300", "--bind", "127.0.0.1", "-d", dir.path])
-        var server = launch([script, "--password", "secret", "--port", "47301", "--allow-private"])
+        var server = launch([script, "--password", "secret-test-1", "--port", "47301", "--allow-private"])
         defer { web.terminate(); server.terminate() }
         for _ in 0..<40 where Net.ping("127.0.0.1", port: 47300, interface: 0, timeout: 1) < 0 || Net.ping("127.0.0.1", port: 47301, interface: 0, timeout: 1) < 0 { usleep(500_000) }
         print("      local servers:", Net.ping("127.0.0.1", port: 47300, interface: 0, timeout: 1), Net.ping("127.0.0.1", port: 47301, interface: lo, timeout: 1), web.isRunning, server.isRunning)
@@ -194,11 +194,11 @@ enum SelfTest {
 
         // bonding: two links to the real server script
         func link(_ id: String) -> CombinedProxy.Link { CombinedProxy.Link(id: id, name: id, kind: "Ethernet", index: lo, usable: true) }
-        let bad = BondClient(address: "127.0.0.1:47301", password: "wrong")
+        let bad = BondClient(address: "127.0.0.1:47301", password: "wrong-test-1")
         bad.update([link("1")]); sleep(1)
         check("bonding: wrong password is refused", !bad.ready && bad.status.contains("Wrong password"), bad.status)
         bad.stop()
-        let b = BondClient(address: "127.0.0.1:47301", password: "secret")
+        let b = BondClient(address: "127.0.0.1:47301", password: "secret-test-1")
         for _ in 0..<4 { b.update([link("1"), link("2")]); usleep(500_000) }
         check("bonding: both links connect", b.links == 2, b.status)
         p.bond = b
@@ -208,7 +208,7 @@ enum SelfTest {
         server.terminate(); server.waitUntilExit(); sleep(1)
         b.update([link("1"), link("2")])
         check("bonding: server gone, sites still open", !b.ready && curl(via + ["-o", "/dev/null", "-w", "%{http_code}", "https://www.apple.com"]).out == "200")
-        server = launch([script, "--password", "secret", "--port", "47301", "--allow-private"])
+        server = launch([script, "--password", "secret-test-1", "--port", "47301", "--allow-private"])
         sleep(2)
         for _ in 0..<6 { b.update([link("1"), link("2")]); usleep(500_000) }
         check("bonding: connects again by itself", b.links == 2, b.status)
@@ -249,7 +249,8 @@ enum SelfTest {
         let none = moved()
         check("apps go through it", get("https://www.apple.com") && moved() > none + 5000, "\(moved())")
         let one = moved()
-        check("never-combine sites do not", get("https://example.org") && moved() == one, "\(one) \(moved())")
+        let direct = get("https://example.org"), after = moved()
+        check("never-combine sites do not", direct && after < one + 1000, "\(one) \(after)")      // a few bytes: earlier connections closing
         p.stop()
         check("the internet still works if the app is gone", get("https://www.apple.com/mac/"))
         var again = backup

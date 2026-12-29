@@ -3,7 +3,7 @@ import Foundation
 struct DnsProvider: Identifiable, Equatable {
     let id, name, detail: String
     var v4: [String] = [], v6: [String] = []
-    var addresses: String { v4.isEmpty ? (id == "custom" ? "" : "From your router / internet provider") : v4.joined(separator: "  ·  ") }
+    var addresses: String { v4.joined(separator: "  ·  ") }
 }
 
 enum Dns {
