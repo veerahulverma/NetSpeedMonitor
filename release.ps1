@@ -31,6 +31,6 @@ git -C $root tag $tag
 git -C $root push origin HEAD $tag
 
 & gh release create $tag -R $repo --title "NetSpeed Monitor $ver" --notes-file $notesFile --latest `
-    "$root\dist\NetSpeedMonitor-Setup.exe" "$root\dist\NetSpeedMonitor.exe" "$root\dist\nsm-bond-server.py"
+    "$root\dist\NetSpeedMonitor-Setup.exe" "$root\dist\NetSpeedMonitor.exe" "$root\server\nsm-bond-server.py"
 if ($LASTEXITCODE -ne 0) { throw 'gh release create failed' }
 Write-Host "Published https://github.com/$repo/releases/tag/$tag"

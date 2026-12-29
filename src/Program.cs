@@ -8,15 +8,15 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("Live upload/download speed on the taskbar with automatic internet connection switching")]
 [assembly: AssemblyProduct("NetSpeed Monitor")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Rahul Verma - MIT License")]
-[assembly: AssemblyVersion("1.5.0.0")]
-[assembly: AssemblyFileVersion("1.5.0.0")]
+[assembly: AssemblyVersion("1.6.0.0")]
+[assembly: AssemblyFileVersion("1.6.0.0")]
 
 namespace NetSpeedMonitor
 {
     internal static class Program
     {
         public const string AppName = "NetSpeed Monitor";
-        public const string Version = "1.5.0";
+        public const string Version = "1.6.0";
         /// <summary>Where the source code lives. Change this to the repository URL once it is published.</summary>
         public const string SourceUrl = "https://github.com/veerahulverma";
         const string MutexName = "Local\\NetSpeedMonitor_SingleInstance_7F3A";

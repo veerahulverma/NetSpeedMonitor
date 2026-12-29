@@ -3,6 +3,13 @@
 Downloads for every published version are on the
 [Releases page](https://github.com/veerahulverma/NetSpeedMonitor/releases).
 
+## 1.6.0 — 29 Dec 2026
+[Download installer](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.6.0/NetSpeedMonitor-Setup.exe) ·
+[Portable exe](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.6.0/NetSpeedMonitor.exe) ·
+[Bonding server script](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.6.0/nsm-bond-server.py)
+- **Silent install** for scripts and package managers: `NetSpeedMonitor-Setup.exe /quiet`, with `/dir="C:\folder"`
+  for another folder. An update keeps your folder, desktop shortcut and start at sign-in.
+
 ## 1.5.0 — 26 Nov 2026
 [Download installer](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.5.0/NetSpeedMonitor-Setup.exe) ·
 [Portable exe](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.5.0/NetSpeedMonitor.exe) ·
