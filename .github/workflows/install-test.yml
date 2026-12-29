@@ -31,7 +31,7 @@ jobs:
             if ($p.ExitCode -ne $expected) { throw "$exe $arguments ended with $($p.ExitCode), expected $expected" }
           }
           function Check($what, $ok) { if (-not $ok) { throw "Failed: $what" }; "ok: $what" }
-          function StartsAtSignIn { ([xml](schtasks /query /tn 'NetSpeed Monitor' /xml)).Task.Triggers.LogonTrigger.Enabled -eq 'true' }
+          function StartsAtSignIn { (Get-ScheduledTask -TaskName 'NetSpeed Monitor').Triggers[0].Enabled }
 
           Run $setup '/quiet /dir=folder' 2
           Check 'a folder without a full path is refused' (-not (Test-Path $key))
