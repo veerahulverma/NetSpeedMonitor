@@ -117,6 +117,29 @@ enum IconArt {
     }
 }
 
+struct GridLines: Shape {
+    func path(in r: CGRect) -> Path {
+        Path { p in
+            for i in 0...4 {
+                let y = r.height * CGFloat(i) / 4
+                p.move(to: CGPoint(x: 0, y: y))
+                p.addLine(to: CGPoint(x: r.width, y: y))
+            }
+        }
+    }
+}
+
+struct TrafficLine: Shape {
+    let values: [Double], top: Double
+    var filled = false
+    func path(in r: CGRect) -> Path {
+        let step = r.width / CGFloat(max(1, values.count - 1))
+        var points = values.enumerated().map { i, v in CGPoint(x: step * CGFloat(i), y: r.height * CGFloat(1 - v / top)) }
+        if filled { points += [CGPoint(x: r.width, y: r.height), CGPoint(x: 0, y: r.height)] }
+        return Path { p in p.addLines(points); if filled { p.closeSubpath() } }
+    }
+}
+
 struct Chart: View {
     let down: [Double], up: [Double], bits: Bool
     private var top: Double {
@@ -126,25 +149,12 @@ struct Chart: View {
     }
     var body: some View {
         HStack(spacing: 10) {
-            Canvas { g, size in
-                for i in 0...4 {
-                    let y = size.height * CGFloat(i) / 4
-                    g.stroke(Path { $0.move(to: CGPoint(x: 0, y: y)); $0.addLine(to: CGPoint(x: size.width, y: y)) },
-                             with: .color(.grid), style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
-                }
-                func line(_ v: [Double]) -> Path {
-                    Path { p in
-                        for (i, x) in v.enumerated() {
-                            let q = CGPoint(x: size.width * CGFloat(i) / CGFloat(max(1, v.count - 1)), y: size.height * (1 - x / top))
-                            if i == 0 { p.move(to: q) } else { p.addLine(to: q) }
-                        }
-                    }
-                }
-                var fill = line(down)
-                fill.addLine(to: CGPoint(x: size.width, y: size.height)); fill.addLine(to: CGPoint(x: 0, y: size.height)); fill.closeSubpath()
-                g.fill(fill, with: .linearGradient(Gradient(colors: [.down.opacity(0.4), .down.opacity(0.02)]), startPoint: .zero, endPoint: CGPoint(x: 0, y: size.height)))
-                g.stroke(line(down), with: .color(.down), lineWidth: 2)
-                g.stroke(line(up), with: .color(.up), lineWidth: 2)
+            ZStack {
+                GridLines().stroke(Color.grid, style: StrokeStyle(lineWidth: 1, dash: [4, 4]))
+                TrafficLine(values: down, top: top, filled: true)
+                    .fill(LinearGradient(colors: [.down.opacity(0.4), .down.opacity(0.02)], startPoint: .top, endPoint: .bottom))
+                TrafficLine(values: down, top: top).stroke(Color.down, lineWidth: 2)
+                TrafficLine(values: up, top: top).stroke(Color.up, lineWidth: 2)
             }
             VStack(alignment: .leading) {
                 ForEach(0..<5) { i in

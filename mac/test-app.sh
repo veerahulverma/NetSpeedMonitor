@@ -46,6 +46,17 @@ check "it starts again after a crash" "wait_for ours"
 pkill -TERM -f 'MacOS/NetSpeedMonitor$'
 check "quitting puts the normal settings back" "wait_for '! ours'"
 wait_for '! pgrep -xq NetSpeedMonitor'
-ls ~/Library/Logs/DiagnosticReports/ 2>/dev/null | grep -i netspeed && { echo "FAIL  a crash report was written"; bad=1; }
+for f in ~/Library/Logs/DiagnosticReports/NetSpeedMonitor*.ips; do
+  [ -e "$f" ] || continue
+  echo "FAIL  a crash report was written"; bad=1
+  python3 - "$f" <<'PY'
+import json, sys
+s = open(sys.argv[1]).read().split("\n", 1)[1]; d = json.loads(s)
+print("     ", d.get("exception"), d.get("asi"))
+for t in d["threads"]:
+    if t.get("triggered"):
+        for x in t["frames"][:25]: print("     ", d["usedImages"][x["imageIndex"]].get("name"), x.get("symbol"), x.get("sourceLine", ""))
+PY
+done
 [ $bad = 0 ] && echo "All passed"
 exit $bad

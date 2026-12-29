@@ -110,7 +110,7 @@ enum SelfTest {
     // ---------------------------------------------------------------- real internet
 
     private static func curl(_ args: [String]) -> (code: Int32, out: String) { Shell.run("/usr/bin/curl", ["-sS", "-m", "60"] + args, timeout: 70) }
-    private static let big = "https://speed.cloudflare.com/__down?bytes=30000000"
+    private static let big = "https://www.python.org/ftp/python/3.12.0/python-3.12.0-macos11.pkg"
 
     private static func network() {
         let m = NetMonitor()
@@ -135,14 +135,20 @@ enum SelfTest {
         print(String(format: "      ping %.0f ms, download %.0f Mbps, upload %.0f Mbps", r.ping, r.down, r.up))
         check("speed test", r.ping > 0 && r.down > 1 && r.up > 1)
         check("live speed counts the test", m.snapshot.sessionDown > 1_000_000 && m.snapshot.sessionUp > 1_000_000, "\(m.snapshot.sessionDown) \(m.snapshot.sessionUp)")
-        let wrong = Net.resolve("speed.cloudflare.com").first.flatMap { try? Net.connect([$0], port: 443, interface: 0, timeout: 5).fd }
-        check("a wrong certificate is refused", wrong != nil && (try? TLSSocket(fd: wrong!, host: "example.org")) == nil)
+        func secure(_ host: String) -> Bool {
+            guard let fd = try? Net.connect(Net.resolve("www.apple.com"), port: 443, interface: 0, timeout: 5).fd else { return false }
+            defer { close(fd) }
+            Net.setTimeout(fd, 10)
+            return (try? TLSSocket(fd: fd, host: host)) != nil
+        }
+        check("the right certificate is accepted", secure("www.apple.com"))
+        check("a wrong certificate is refused", !secure("wrong.example.net"))
         check("DNS speed", Dns.measure("1.1.1.1") > 0 && Dns.measure("192.0.2.1") < 0)
 
         // combined internet: the same network twice stands in for two networks
         let p = CombinedProxy()
         do { try p.start() } catch { check("the proxy starts", false); return }
-        p.setRules(never: ["example.org"], boost: ["cloudflare.com"])
+        p.setRules(never: ["example.org"], boost: ["python.org"])
         var x = a, y = a
         x.id = "one"; y.id = "two"
         p.update([x, y]) { _ in 1 }
@@ -151,7 +157,10 @@ enum SelfTest {
         check("http through the proxy", curl(via + ["-L", "-o", "/dev/null", "-w", "%{http_code}", "http://captive.apple.com"]).out == "200")
         check("never-combine sites still open", curl(via + ["-o", "/dev/null", "-w", "%{http_code}", "https://example.org"]).out == "200")
         check("a dead address is reported", curl(via + ["-o", "/dev/null", "-w", "%{http_connect}", "https://no-such-name.invalid"]).out.hasSuffix("502"))
-        DispatchQueue.concurrentPerform(iterations: 6) { _ in _ = curl(via + ["-o", "/dev/null", big]) }
+        DispatchQueue.concurrentPerform(iterations: 6) { _ in
+            let r = curl(via + ["-o", "/dev/null", "-w", "%{http_code}", big])
+            if r.out != "200" { print("      download:", r) }
+        }
         p.update([x, y]) { _ in 1 }
         let l = p.currentLinks
         print("      shared:", l.map { Format.bytes($0.bytes) }.joined(separator: " and "))
@@ -167,17 +176,18 @@ enum SelfTest {
             let q = Process()
             q.executableURL = URL(fileURLWithPath: py)
             q.arguments = a
-            q.standardOutput = FileHandle.nullDevice; q.standardError = FileHandle.nullDevice
-            try? q.run()
+            do { try q.run() } catch { print("      \(error)") }
             return q
         }
         let web = launch(["-m", "http.server", "47300", "--bind", "127.0.0.1", "-d", dir.path])
         var server = launch([script, "--password", "secret", "--port", "47301", "--allow-private"])
         defer { web.terminate(); server.terminate() }
-        sleep(3)
+        for _ in 0..<40 where Net.ping("127.0.0.1", port: 47300, interface: 0, timeout: 1) < 0 || Net.ping("127.0.0.1", port: 47301, interface: 0, timeout: 1) < 0 { usleep(500_000) }
+        print("      local servers:", Net.ping("127.0.0.1", port: 47300, interface: 0, timeout: 1), Net.ping("127.0.0.1", port: 47301, interface: lo, timeout: 1), web.isRunning, server.isRunning)
         func same(_ n: String) -> Bool {
             let to = dir.appendingPathComponent(n)
-            _ = curl(via + ["--noproxy", "", "-o", to.path, "http://127.0.0.1:47300/random.bin"])
+            let r = curl(via + ["--noproxy", "", "-o", to.path, "http://127.0.0.1:47300/random.bin"])
+            if r.code != 0 { print("      \(r)") }
             return (try? Data(contentsOf: to)) == data
         }
         check("files arrive unchanged", same("a.bin"))
@@ -279,15 +289,17 @@ enum SelfTest {
         check("ads are blocked", r.ok, r.message)
         check("every domain is counted", AdBlocker.blockedCount() == list.count, "\(AdBlocker.blockedCount()) of \(list.count)")
         sleep(3)
-        let t = Date()
+        func timed(_ h: String) { let t = Date(); _ = Net.resolve(h); print(String(format: "      look-up of %@: %.2f s", h, Date().timeIntervalSince(t))) }
+        timed("www.apple.com"); timed("www.apple.com"); timed(site); timed(site); timed("www.wikipedia.org"); timed("www.python.org")
         let a = Net.resolve(site)
         check("an ad site leads nowhere", !a.isEmpty && a.allSatisfy { $0 == "0.0.0.0" || $0 == "::" }, "\(a)")
         check("normal sites still work", !Net.resolve("www.apple.com").isEmpty && !Net.resolve("github.com").contains("0.0.0.0"))
-        print(String(format: "      three look-ups with %d blocked domains: %.2f s", list.count, Date().timeIntervalSince(t)))
         let off = AdBlocker.apply([])
         check("ads are allowed again", off.ok, off.message)
         check("the file is exactly as before", (try? String(contentsOfFile: "/etc/hosts", encoding: .utf8)) == old)
-        sleep(2)
-        check("the ad site is back", !Net.resolve(site).contains("0.0.0.0"))
+        var back: [String] = [], tries = 0
+        repeat { sleep(1); back = Net.resolve(site); tries += 1 } while tries < 30 && (back.isEmpty || back.contains("0.0.0.0"))
+        check("the ad site is back", !back.isEmpty && !back.contains("0.0.0.0"), "\(back)")
+        print("      after \(tries) s")
     }
 }
