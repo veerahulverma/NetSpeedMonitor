@@ -1,13 +1,12 @@
 # Publishes a new version to GitHub Releases.
 #   1. Raise Version / AssemblyVersion in src\Program.cs and add the changes to CHANGELOG.md
-#   2. Add a row for the new version to the Download table in README.md
-#   3. Run:  powershell -ExecutionPolicy Bypass -File release.ps1
+#   2. Run:  powershell -ExecutionPolicy Bypass -File release.ps1
 # Builds the app, commits and pushes the source, tags vX.Y.Z and uploads the installer,
 # the portable exe and the bonding server script as that version's download links.
 # Needs git and the GitHub CLI (gh), signed in to the repository.
 $ErrorActionPreference = 'Stop'
 $root = $PSScriptRoot
-$repo = 'veerahulverma/NetSpeedMoniter'
+$repo = 'veerahulverma/NetSpeedMonitor'
 
 $m = Select-String -Path "$root\src\Program.cs" -Pattern 'Version = "([0-9.]+)"' | Select-Object -First 1
 if (-not $m) { throw 'Version not found in src\Program.cs' }
