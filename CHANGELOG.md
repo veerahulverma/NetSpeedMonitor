@@ -3,6 +3,15 @@
 Downloads for every published version are on the
 [Releases page](https://github.com/veerahulverma/NetSpeedMonitor/releases).
 
+## 1.7.0 — 30 Dec 2026
+[Download installer](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.7.0/NetSpeedMonitor-Setup.exe) ·
+[Portable exe](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.7.0/NetSpeedMonitor.exe) ·
+[Mac app](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.7.0/NetSpeedMonitor.dmg) ·
+[Bonding server script](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.7.0/nsm-bond-server.py)
+- **New: NetSpeed Monitor for Mac**, with the same features, for macOS 13 or later on Apple silicon and Intel.
+  See the [steps to install it](https://github.com/veerahulverma/NetSpeedMonitor/blob/main/mac/README.md#install).
+- The Windows app has no changes in this version.
+
 ## 1.6.0 — 29 Dec 2026
 [Download installer](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.6.0/NetSpeedMonitor-Setup.exe) ·
 [Portable exe](https://github.com/veerahulverma/NetSpeedMonitor/releases/download/v1.6.0/NetSpeedMonitor.exe) ·

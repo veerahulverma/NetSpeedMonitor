@@ -2,3 +2,7 @@
 build/
 dist/
 *.pdb
+
+# Mac build output
+mac/build/
+mac/dist/

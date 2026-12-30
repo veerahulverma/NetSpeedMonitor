@@ -11,8 +11,8 @@ using Microsoft.Win32;
 [assembly: AssemblyProduct("NetSpeed Monitor")]
 [assembly: AssemblyDescription("Installer for NetSpeed Monitor")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 Rahul Verma - MIT License")]
-[assembly: AssemblyVersion("1.6.0.0")]
-[assembly: AssemblyFileVersion("1.6.0.0")]
+[assembly: AssemblyVersion("1.7.0.0")]
+[assembly: AssemblyFileVersion("1.7.0.0")]
 
 namespace NetSpeedSetup
 {
