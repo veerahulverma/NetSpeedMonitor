@@ -248,9 +248,8 @@ enum SelfTest {
         func moved() -> UInt64 { usleep(500_000); return p.currentLinks.map(\.bytes).reduce(0, +) }
         let none = moved()
         check("apps go through it", get("https://www.apple.com") && moved() > none + 5000, "\(moved())")
-        let one = moved()
-        let direct = get("https://example.org"), after = moved()
-        check("never-combine sites do not", direct && after < one + 1000, "\(one) \(after)")      // a few bytes: earlier connections closing
+        check("never-combine sites do not", get("https://example.org") && p.recentHosts.contains("www.apple.com") && !p.recentHosts.contains("example.org"), "\(p.recentHosts)")
+        print("      through the app:", p.recentHosts.sorted().joined(separator: ", "))
         p.stop()
         check("the internet still works if the app is gone", get("https://www.apple.com/mac/"))
         var again = backup

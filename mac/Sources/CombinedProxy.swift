@@ -141,6 +141,9 @@ final class CombinedProxy {
         sync { if let i = links.firstIndex(where: { $0.id == id }) { f(&links[i]) } }
     }
 
+    /// Hosts that came through the proxy lately (for the tests).
+    var recentHosts: Set<String> { sync { Set(dns.keys) } }
+
     private func resolve(_ host: String) -> [String] {
         if let c = sync({ dns[host] }), Date().timeIntervalSince(c.time) < 120 { return c.ips }
         let ips = Net.resolve(host)

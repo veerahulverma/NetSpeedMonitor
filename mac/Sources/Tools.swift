@@ -3,6 +3,12 @@ import SwiftUI
 
 /// Used by build.sh and the tests: the icon, and pictures of every page with sample numbers.
 enum Pictures {
+    /// Draws its switches in colour, like the window in front.
+    final class ActiveWindow: NSWindow {
+        override var isKeyWindow: Bool { true }
+        override var isMainWindow: Bool { true }
+    }
+
     static func png(_ image: NSImage, _ px: Int, _ to: URL) {
         guard let rep = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: px, pixelsHigh: px, bitsPerSample: 8, samplesPerPixel: 4, hasAlpha: true,
                                          isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0) else { return }
@@ -35,16 +41,17 @@ enum Pictures {
         try? FileManager.default.createDirectory(at: out, withIntermediateDirectories: true)
         for (name, look) in [("dark", NSAppearance.Name.darkAqua), ("light", .aqua)] {
             NSApp.appearance = NSAppearance(named: look)
-            let w = AppDelegate.makeWindow(core)
-            w.contentView = NSHostingView(rootView: MainView().environmentObject(core).environment(\.controlActiveState, .key))
+            let w = ActiveWindow(contentRect: NSRect(x: 0, y: 0, width: 1024, height: 740), styleMask: [.borderless], backing: .buffered, defer: false)
+            w.isReleasedWhenClosed = false
+            w.contentView = NSHostingView(rootView: MainView().environmentObject(core))
             w.orderFrontRegardless()
             for p in AppCore.Page.allCases {
                 core.page = p
                 save(w.contentView!, out.appendingPathComponent("\(p.rawValue.lowercased().replacingOccurrences(of: " ", with: "-"))-\(name).png"))
             }
             w.orderOut(nil)
-            let f = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 560), styleMask: [.borderless], backing: .buffered, defer: false)
-            f.contentView = NSHostingView(rootView: FlyoutView().environmentObject(core).environment(\.controlActiveState, .key))
+            let f = ActiveWindow(contentRect: NSRect(x: 0, y: 0, width: 340, height: 560), styleMask: [.borderless], backing: .buffered, defer: false)
+            f.contentView = NSHostingView(rootView: FlyoutView().environmentObject(core))
             f.orderFrontRegardless()
             save(f.contentView!, out.appendingPathComponent("menu-bar-window-\(name).png"))
             f.orderOut(nil)
