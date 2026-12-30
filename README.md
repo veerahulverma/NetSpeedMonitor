@@ -1,15 +1,17 @@
 <h1 align="center">NetSpeed Monitor</h1>
 
-<p align="center"><b>Your internet speed, live on the Windows taskbar.</b><br>
+<p align="center"><b>Your internet speed, live on the Windows taskbar or the Mac menu bar.</b><br>
 Test, switch and combine your connections from one small free app.</p>
 
 <p align="center">
   <a href="https://github.com/veerahulverma/NetSpeedMonitor/releases/latest"><img alt="Latest version" src="https://img.shields.io/github/v/release/veerahulverma/NetSpeedMonitor?label=version"></a>
   <img alt="Windows 10 and 11" src="https://img.shields.io/badge/Windows-10%20%7C%2011-0078d4">
+  <img alt="macOS 13 or later" src="https://img.shields.io/badge/macOS-13%2B-555555">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/github/license/veerahulverma/NetSpeedMonitor"></a>
 </p>
 
 <p align="center"><b><a href="https://github.com/veerahulverma/NetSpeedMonitor/releases/latest/download/NetSpeedMonitor-Setup.exe">⬇ Download for Windows</a></b> &nbsp;·&nbsp;
+<b><a href="https://github.com/veerahulverma/NetSpeedMonitor/releases/latest/download/NetSpeedMonitor.dmg">⬇ Download for Mac</a></b> &nbsp;·&nbsp;
 <a href="https://github.com/veerahulverma/NetSpeedMonitor/releases/latest/download/NetSpeedMonitor.exe">Portable version</a> &nbsp;·&nbsp;
 <a href="CHANGELOG.md">What's new</a></p>
 
@@ -58,7 +60,7 @@ To remove it, open **Settings → Apps → Installed apps → NetSpeed Monitor**
 
 ## On a Mac
 
-There is also a [version for macOS](mac/README.md), with the same features.
+Download [NetSpeedMonitor.dmg](https://github.com/veerahulverma/NetSpeedMonitor/releases/latest/download/NetSpeedMonitor.dmg) and follow the [steps for Mac](mac/README.md#install). It has the same features and needs macOS 13 or later.
 
 ## Good to know
 
@@ -83,7 +85,7 @@ powershell -ExecutionPolicy Bypass -File build.ps1
 Uses the C# compiler included with Windows (.NET Framework 4.x); no SDK or downloads required.
 Output: `dist\NetSpeedMonitor-Setup.exe` (installer) and `dist\NetSpeedMonitor.exe` (portable).
 
-To publish a new version: raise the version in `src\Program.cs`, add it to `CHANGELOG.md`, then run `release.ps1` (builds, pushes, and creates the GitHub release with its download links).
+To publish a new version: raise the version in `src\Program.cs`, add it to `CHANGELOG.md`, then run `release.ps1` (builds, pushes, waits for the Mac app that GitHub builds, and creates the GitHub release with its download links).
 
 | Folder | Contents |
 |---|---|

@@ -15,7 +15,7 @@ Your internet speed, live in the menu bar. The same features as the Windows app,
 
 ## Install
 
-1. Open `NetSpeedMonitor.dmg` and drag the app to **Applications**.
+1. Download [NetSpeedMonitor.dmg](https://github.com/veerahulverma/NetSpeedMonitor/releases/latest/download/NetSpeedMonitor.dmg), open it and drag the app to **Applications**.
 2. Open the app. macOS blocks it the first time, because it is not registered with Apple.
 3. Go to **System Settings → Privacy & Security**, scroll down and click **Open Anyway**.
 
