@@ -161,6 +161,7 @@ enum SelfTest {
             let r = curl(via + ["-o", "/dev/null", "-w", "%{http_code}", big])
             if r.out != "200" { print("      download:", r) }
         }
+        for _ in 0..<30 where p.currentLinks.contains(where: { $0.active > 0 }) { usleep(100_000) }      // the last ones are still closing
         p.update([x, y]) { _ in 1 }
         let l = p.currentLinks
         print("      shared:", l.map { Format.bytes($0.bytes) }.joined(separator: " and "))

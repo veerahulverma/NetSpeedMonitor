@@ -259,8 +259,9 @@ final class CombinedProxy {
             // A side with nothing to do is left out, otherwise its hang-up would wake us over and over.
             for i in 0..<2 where p[i].events == 0 { p[i].fd = -1 }
             let half = ways[0].closed || ways[1].closed
-            let n = poll(&p, 2, half ? 60_000 : -1)
+            let n = poll(&p, 2, link != nil && pending > 0 ? 250 : half ? 60_000 : -1)
             if n < 0 && errno == EINTR { continue }
+            if n == 0 && pending > 0 && link != nil { tell(true); continue }      // quiet now: count what came
             if n <= 0 { return }
             for i in 0..<2 where !ways[i].closed {
                 let from = ways[i].from == a ? 0 : 1
